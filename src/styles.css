@@ -52,7 +52,6 @@ button:not(:disabled) {
 .site-header {
   position: fixed;
   inset-inline: 0;
-  border-bottom: 1px solid var(--shell-line);
   z-index: 20;
   top: 0;
   height: var(--header-height);
