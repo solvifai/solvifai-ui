@@ -61,11 +61,9 @@ button:not(:disabled) {
   padding: 0 22px;
   background: var(--shell-bg);
 }
-.header-start, .wordmark, .section-nav { display: flex; align-items: center; }
+.header-start, .brand-link, .section-nav { display: flex; align-items: center; }
 .header-start { gap: 8px; }
-.wordmark { gap: 4px; font-size: 16px; font-weight: 650; letter-spacing: -.035em; }
-.wordmark span { color: var(--shell-muted); }
-.brand-mark { width: 24px; height: 24px; margin-right: 5px; }
+.brand-mark { width: 24px; height: 24px; }
 .section-nav { gap: clamp(16px, 2.4vw, 36px); }
 .section-nav a { color: var(--shell-muted); padding: 8px 0; font-weight: 550; }
 .section-nav a:is(:hover, [aria-current]) { color: var(--shell-ink); }
@@ -533,8 +531,7 @@ button:not(:disabled) {
   .library-group, .resource-grid { margin-top: 26px; }
 }
 @media (max-width: 560px) {
-  .wordmark { font-size: 0; gap: 0; }
-  .brand-mark { width: 20px; margin: 0; }
+  .brand-mark { width: 20px; }
   .section-nav { gap: 14px; }
   .section-nav a { font-size: 13px; }
   .library-heading { padding: 26px 0; }

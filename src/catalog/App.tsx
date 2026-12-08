@@ -400,9 +400,8 @@ export function App() {
           >
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
-          <a className="wordmark" href="#components" onClick={() => setMobileOpen(false)}>
+          <a className="brand-link" href="#components" aria-label="SolvifAI UI コンポーネント一覧" onClick={() => setMobileOpen(false)}>
             <img className="brand-mark" src={brandSymbolUrl} alt="" />
-            SolvifAI <span>UI</span>
           </a>
         </div>
         <nav className="section-nav" aria-label="セクション">
