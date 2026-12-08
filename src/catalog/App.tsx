@@ -69,7 +69,8 @@ function Directory({ section, query, category }: { section: Section; query: stri
     (category === "すべて" || entry.category === category) &&
     matchesQuery({ label: entry.label, description: [entry.name, entry.category, entry.description].join(" ") }, query),
   );
-  const resources = (section === "Docs" ? docs : templates).filter((item) => matchesQuery(item, query));
+  const directoryItems: ((typeof docs)[number] & { preview?: string })[] = section === "Docs" ? docs : templates;
+  const resources = directoryItems.filter((item) => matchesQuery(item, query));
   const empty = section === "Components" ? !entries.length : !resources.length;
   return (
     <section className="directory">
@@ -104,13 +105,23 @@ function Directory({ section, query, category }: { section: Section; query: stri
         );
       }) : (
         <div className="resource-grid">
-          {resources.map(({ href, label, description, icon: Icon }) => (
-            <a className="resource-card" key={href} href={href}>
-              <Icon size={23} aria-hidden="true" />
-              <h2>{label}</h2><p>{description}</p>
-              <ArrowUpRight className="resource-arrow" size={17} aria-hidden="true" />
-            </a>
-          ))}
+          {resources.map((item) => {
+            const Icon = item.icon;
+            return (
+              <a className="resource-card" key={item.href} href={item.href}>
+                {item.preview && (
+                  <div className="template-thumbnail">
+                    <img src={item.preview} alt="" loading="lazy" decoding="async" />
+                  </div>
+                )}
+                <div className="resource-copy">
+                  <Icon size={23} aria-hidden="true" />
+                  <h2>{item.label}</h2><p>{item.description}</p>
+                  <ArrowUpRight className="resource-arrow" size={17} aria-hidden="true" />
+                </div>
+              </a>
+            );
+          })}
         </div>
       )}
     </section>
