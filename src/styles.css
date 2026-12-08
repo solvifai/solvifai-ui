@@ -112,6 +112,7 @@ button:not(:disabled) {
 }
 .sidebar nav p, .empty-results { color: var(--shell-muted); padding: 12px; font-size: 14px; }
 .main { margin-left: var(--sidebar-width); }
+.main:focus { outline: none; }
 .main-inner { max-width: 1580px; padding: 0 clamp(16px, 2vw, 36px) 0; margin: auto; }
 .library-heading {
   text-align: center;
