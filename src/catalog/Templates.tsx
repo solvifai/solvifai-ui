@@ -12,7 +12,7 @@ import { sourceUrl } from "./sources";
 
 const dataManagement = "features/data-utilization/DataManagementPage.tsx";
 
-export const patterns = [
+export const templates = [
   {
     href: "#file-list", label: "複数選択と一括削除", icon: ListChecks,
     description: "行を選ぶと、一括操作のメニューから削除を確認できます。",
@@ -60,10 +60,10 @@ export const patterns = [
   },
 ];
 
-export function PatternPage({
-  pattern: { label, description, demo, source },
+export function TemplatePage({
+  template: { label, description, demo, source },
 }: {
-  pattern: (typeof patterns)[number];
+  template: (typeof templates)[number];
 }) {
   return (
     <div className="document-page">
@@ -71,8 +71,9 @@ export function PatternPage({
         <h1>{label}</h1>
         <p>{description}</p>
       </header>
-      {demo}
+      <div className="template-demo">{demo}</div>
       <a className="source-link mt-5" href={sourceUrl(source)}>SolvifAI本体の実装元（権限が必要）</a>
+      <div><a className="back-link" href="#templates">テンプレート一覧へ</a></div>
     </div>
   );
 }

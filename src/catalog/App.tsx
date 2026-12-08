@@ -5,11 +5,9 @@ import {
   ArrowUpRight,
   BookOpen,
   Check,
-  ChevronDown,
   Command,
   Copy,
   Github,
-  LayoutGrid,
   Menu,
   Palette,
   Shapes,
@@ -18,12 +16,11 @@ import {
 import { useEffect, useState } from "react";
 
 import { SearchInput } from "../ui/SearchInput";
-import { SimpleEmptyState } from "../ui/EmptyState";
 import { categories, components, type Category, type ComponentEntry } from "./components";
 import guide from "./guidelines.md?raw";
 import guideUrl from "./guidelines.md?url&no-inline";
 import { brandSymbolUrl, Icons } from "./Icons";
-import { PatternPage, patterns } from "./Patterns";
+import { TemplatePage, templates } from "./Templates";
 import { CardPreview, previews } from "./previews";
 import { sourceUrl } from "./sources";
 
@@ -37,147 +34,84 @@ const categoryLinks = {
   ナビゲーション: "#category-navigation",
 } satisfies Record<Category, string>;
 
-const links = [
-  { href: "#components", label: "コンポーネント", icon: LayoutGrid },
-  { href: "#tokens", label: "デザイントークン", icon: Palette },
-  { href: "#icons", label: "SolvifAIアイコン", icon: Shapes },
-  { href: "#guidelines", label: "UIガイド", icon: BookOpen },
+const sections = [
+  { label: "Docs", href: "#docs" },
+  { label: "Components", href: "#components" },
+  { label: "Templates", href: "#templates" },
+] as const;
+type Section = (typeof sections)[number]["label"];
+
+const docs = [
+  { href: "#guidelines", label: "UIガイド", icon: BookOpen, description: "画面を設計するときのルールと、AIに渡せるガイド。" },
+  { href: "#tokens", label: "デザイントークン", icon: Palette, description: "SolvifAIで使う色とタイポグラフィ。" },
+  { href: "#icons", label: "SolvifAIアイコン", icon: Shapes, description: "ブランド素材、ファイル形式、共通操作のアイコン。" },
 ];
 
-function Sidebar({ hash, isOpen, close }: { hash: string; isOpen: boolean; close: () => void }) {
-  const isCatalog =
-    hash === "#catalog-list" || categories.some((category) => categoryLinks[category] === hash);
-  return (
-    <aside id="catalog-sidebar" className={`sidebar ${isOpen ? "sidebar-open" : ""}`}>
-      <nav aria-label="カタログのメニュー">
-        <div className="sidebar-label">概要</div>
-        {links.map(({ href, label, icon: Icon }) => (
-          <a
-            key={href}
-            href={href}
-            aria-current={
-              hash === href || (href === "#components" && isCatalog) ? "page" : undefined
-            }
-            onClick={close}
-          >
-            <Icon size={17} aria-hidden="true" />
-            {label}
-          </a>
-        ))}
-        <details className="sidebar-group" open>
-          <summary className="sidebar-label">
-            Patterns
-            <ChevronDown size={14} aria-hidden="true" />
-          </summary>
-          <div className="sidebar-group-links">
-            {patterns.map(({ href, label, icon: Icon }) => (
-              <a
-                key={href}
-                href={href}
-                aria-current={hash === href ? "page" : undefined}
-                onClick={close}
-              >
-                <Icon size={16} aria-hidden="true" />
-                {label}
-              </a>
-            ))}
-          </div>
-        </details>
-        <details className="sidebar-group" open>
-          <summary className="sidebar-label">
-            Components
-            <ChevronDown size={14} aria-hidden="true" />
-          </summary>
-          <div className="sidebar-group-links">
-            {components.map(({ id, label, icon: Icon }) => (
-              <a
-                key={id}
-                href={"#" + id}
-                aria-current={hash === "#" + id ? "page" : undefined}
-                onClick={close}
-              >
-                <Icon size={16} aria-hidden="true" />
-                {label}
-              </a>
-            ))}
-          </div>
-        </details>
-      </nav>
-    </aside>
-  );
+const componentLinks = components.map((entry) => ({
+  href: "#" + entry.id,
+  label: entry.label,
+  description: [entry.name, entry.category, entry.description].join(" "),
+}));
+
+const directories = {
+  Docs: { href: "#docs", title: "Documentation", description: "SolvifAIの画面を設計するためのガイドと素材。", items: docs },
+  Components: { href: "#components", title: "Component library", description: "コンポーネントを選んで、動作とReactのコード例を確認できます。", items: componentLinks },
+  Templates: { href: "#templates", title: "Templates", description: "複数のコンポーネントを組み合わせた画面と操作を試せます。", items: templates },
+};
+
+function matchesQuery(item: { label: string; description: string }, query: string) {
+  return (item.label + " " + item.description).toLowerCase().includes(query.trim().toLowerCase());
 }
 
-function Catalog({ category }: { category: Category }) {
-  const [query, setQuery] = useState("");
-  const search = query.trim().toLowerCase();
-  const visible = components.filter(
-    (entry) =>
-      (category === "すべて" || entry.category === category) &&
-      `${entry.name} ${entry.label} ${entry.description} ${entry.category}`
-        .toLowerCase()
-        .includes(search),
+function Directory({ section, query, category }: { section: Section; query: string; category: Category }) {
+  const directory = directories[section];
+  const entries = components.filter((entry) =>
+    (category === "すべて" || entry.category === category) &&
+    matchesQuery({ label: entry.label, description: [entry.name, entry.category, entry.description].join(" ") }, query),
   );
-
+  const resources = (section === "Docs" ? docs : templates).filter((item) => matchesQuery(item, query));
+  const empty = section === "Components" ? !entries.length : !resources.length;
   return (
-    <section id="catalog-list" className="directory" aria-labelledby="directory-title">
-      <div className="section-heading">
-        <div>
-          <h1 id="directory-title">コンポーネント</h1>
-          <p>実際に操作して、使い分けとコード例を確認できます。</p>
-        </div>
-        <SearchInput
-          className="catalog-search"
-          value={query}
-          onChange={setQuery}
-          ariaLabel="コンポーネントを検索"
-          placeholder="コンポーネントを検索"
-        />
-      </div>
-      <nav className="filters" aria-label="コンポーネントの分類">
-        {categories.map((item) => (
-          <a
-            key={item}
-            href={categoryLinks[item]}
-            aria-current={item === category ? "true" : undefined}
-          >
-            {item}
-          </a>
-        ))}
-        <span role="status" className="result-count">
-          {visible.length}件
-        </span>
-      </nav>
-      {visible.length ? (
-        <div className="component-grid">
-          {visible.map((entry) => (
-            <article className="component-card" key={entry.id}>
-              <div className="card-preview" aria-hidden="true" inert>
-                <CardPreview id={entry.id} />
-              </div>
-              <div className="card-content">
-                <div className="card-meta">
-                  <span className="card-icon">
-                    <entry.icon size={16} />
-                  </span>
-                  {entry.category}
-                </div>
-                <h3>
-                  <a href={"#" + entry.id}>
-                    {entry.label}
-                    <ArrowUpRight size={18} aria-hidden="true" />
-                  </a>
-                </h3>
-                <span className="component-name">{entry.name}</span>
-                <p>{entry.description}</p>
-              </div>
-            </article>
+    <section className="directory">
+      <header className="library-heading">
+        <h1>{directory.title}</h1>
+        <p>{directory.description}</p>
+        {section === "Components" && (
+          <div className="library-actions">
+            <a href="#guidelines">UIガイドを読む</a>
+            <a href="#templates">テンプレートを見る</a>
+          </div>
+        )}
+      </header>
+      {empty && <p className="empty-results" role="status">「{query}」に一致する項目はありません。</p>}
+      {section === "Components" ? categories.map((group) => {
+        const items = entries.filter((entry) => entry.category === group);
+        if (!items.length) return null;
+        return (
+          <section className="library-group" key={group}>
+            <h2>{group}</h2>
+            <div className="component-grid">
+              {items.map((entry) => (
+                <article className="component-card" key={entry.id}>
+                  <div className="card-preview" aria-hidden="true" inert>
+                    <div className="preview-sample"><CardPreview id={entry.id} /></div>
+                  </div>
+                  <h3><a href={"#" + entry.id}>{entry.label}<span>{entry.name}</span></a></h3>
+                </article>
+              ))}
+            </div>
+          </section>
+        );
+      }) : (
+        <div className="resource-grid">
+          {resources.map(({ href, label, description, icon: Icon }) => (
+            <a className="resource-card" key={href} href={href}>
+              <Icon size={23} aria-hidden="true" />
+              <h2>{label}</h2><p>{description}</p>
+              <ArrowUpRight className="resource-arrow" size={17} aria-hidden="true" />
+            </a>
           ))}
         </div>
-      ) : (
-        <SimpleEmptyState
-          message="一致するコンポーネントがありません"
-          subMessage="別のキーワードや分類を試してください。"
-        />
       )}
     </section>
   );
@@ -363,18 +297,21 @@ function Guidelines() {
 export function App() {
   const [hash, setHash] = useState(() => window.location.hash || "#components");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [query, setQuery] = useState("");
   const entry = components.find(({ id }) => "#" + id === hash);
-  const pattern = patterns.find(({ href }) => href === hash);
+  const template = templates.find(({ href }) => href === hash);
+  const doc = docs.find(({ href }) => href === hash);
+  const section: Section = doc || hash === "#docs" ? "Docs" : template || hash === "#templates" ? "Templates" : "Components";
+  const directory = directories[section];
+  const isOverview = !entry && !template && !doc;
   const category = categories.find((item) => categoryLinks[item] === hash) ?? "すべて";
-  const title =
-    entry?.label ??
-    pattern?.label ??
-    links.find((link) => link.href === hash && hash !== "#components")?.label ??
-    "";
+  const title = entry?.label ?? template?.label ?? doc?.label ?? section;
+  const sidebarItems = directory.items.filter((item) => matchesQuery(item, query));
 
   useEffect(() => {
     const onHash = () => {
       setMobileOpen(false);
+      setQuery("");
       setHash(window.location.hash || "#components");
     };
     window.addEventListener("hashchange", onHash);
@@ -387,9 +324,9 @@ export function App() {
     window.scrollTo(0, 0);
   }, [hash, title]);
 
-  let content = <Catalog category={category} />;
+  let content = <Directory section={section} category={category} query={query} />;
   if (entry) content = <Detail key={entry.id} entry={entry} />;
-  if (pattern) content = <PatternPage key={pattern.href} pattern={pattern} />;
+  if (template) content = <TemplatePage key={template.href} template={template} />;
   if (hash === "#tokens") content = <Tokens />;
   if (hash === "#guidelines") content = <Guidelines />;
   if (hash === "#icons") content = <Icons sourceBase={repository + "/blob/main/src/ui"} />;
@@ -423,13 +360,37 @@ export function App() {
             SolvifAI <span>UI</span>
           </a>
         </div>
-        <a className="github-link" href={repository}>
+        <nav className="section-nav" aria-label="セクション">
+          {sections.map(({ label, href }) => (
+            <a key={href} href={href} aria-current={label === section ? "true" : undefined}
+              onClick={() => { setMobileOpen(false); setQuery(""); }}>{label}</a>
+          ))}
+        </nav>
+        <a className="github-link" href={repository} aria-label="GitHubリポジトリ">
           <Github size={18} aria-hidden="true" />
-          GitHub
-          <ArrowUpRight size={15} aria-hidden="true" />
+
         </a>
       </header>
-      <Sidebar hash={hash} isOpen={mobileOpen} close={() => setMobileOpen(false)} />
+      {mobileOpen && <button className="sidebar-backdrop" aria-label="メニューを閉じる" onClick={() => setMobileOpen(false)} />}
+      <aside id="catalog-sidebar" className={mobileOpen ? "sidebar sidebar-open" : "sidebar"}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            setMobileOpen(false);
+            document.querySelector<HTMLButtonElement>(".mobile-menu")?.focus();
+          }
+        }}>
+        <SearchInput className="sidebar-search" value={query} onChange={setQuery}
+          ariaLabel={section + "を検索"} placeholder={section + "を検索"} />
+        <nav aria-label={section + "の目次"}>
+          <a href={directory.href} aria-current={isOverview ? "page" : undefined}
+            onClick={() => { setMobileOpen(false); setQuery(""); }}>Overview</a>
+          {sidebarItems.map(({ href, label }) => (
+            <a key={href} href={href} aria-current={href === hash ? "page" : undefined}
+              onClick={() => setMobileOpen(false)}>{label}</a>
+          ))}
+          {!sidebarItems.length && <p role="status">一致する項目はありません。</p>}
+        </nav>
+      </aside>
       <main id="content" className="main" tabIndex={-1}>
         <div className="main-inner">
           {content}

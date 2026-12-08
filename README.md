@@ -23,7 +23,7 @@ npm run dev
 - `src/catalog/` は利用例と操作デモです。公開デモは架空の文言・データを使い、通信は模擬します。
 - ファイルアイコンは本体と同じ素材を同梱しています。出典は [ファイルアイコンのREADME](public/assets/file-types/README.md) を参照してください。
 
-## Patterns
+## Templates
 
 - [複数選択と一括削除](https://solvifai.github.io/solvifai-ui/#file-list)、[検索結果が0件](https://solvifai.github.io/solvifai-ui/#pattern-search-empty)、[読み込み失敗と再読み込み](https://solvifai.github.io/solvifai-ui/#pattern-loading-retry)、[複数ファイル追加](https://solvifai.github.io/solvifai-ui/#pattern-file-upload) は本体の資料一覧の操作を切り出したものです。
 - [自動保存](https://solvifai.github.io/solvifai-ui/#pattern-autosave) は編集後に保存を待ち、保存処理を直列化する流れを、ブラウザ内に保存するメモで示します。
