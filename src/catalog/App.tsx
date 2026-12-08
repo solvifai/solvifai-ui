@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   BookOpen,
   Check,
+  ChevronDown,
   Command,
   Copy,
   Github,
@@ -21,7 +22,7 @@ import guide from "./guidelines.md?raw";
 import guideUrl from "./guidelines.md?url&no-inline";
 import { brandSymbolUrl, Icons } from "./Icons";
 import { TemplatePage, templates } from "./Templates";
-import { CardPreview, previews } from "./previews";
+import { ComponentPreview } from "./previews";
 import { sourceUrl } from "./sources";
 
 const repository = "https://github.com/solvifai/solvifai-ui";
@@ -47,11 +48,44 @@ const docs = [
   { href: "#icons", label: "SolvifAIアイコン", icon: Shapes, description: "ブランド素材、ファイル形式、共通操作のアイコン。" },
 ];
 
-const componentLinks = components.map((entry) => ({
-  href: "#" + entry.id,
-  label: entry.label,
-  description: [entry.name, entry.category, entry.description].join(" "),
-}));
+type NavItem = { href: string; label: string; description: string; family?: string };
+
+function componentNavItem(entry: ComponentEntry): NavItem {
+  const family = "family" in entry ? entry.family : undefined;
+  return {
+    href: "#" + entry.id,
+    label: entry.label,
+    description: [family, entry.name, entry.category, entry.description].join(" "),
+    family,
+  };
+}
+const componentLinks = components.map(componentNavItem);
+
+function SidebarLinks({ items, hash, searching, close }: {
+  items: NavItem[]; hash: string; searching: boolean; close: () => void;
+}) {
+  const groups = new Map<string, NavItem[]>();
+  for (const item of items) {
+    const key = item.family ?? item.href;
+    const group = groups.get(key);
+    if (group) group.push(item);
+    else groups.set(key, [item]);
+  }
+  const link = (item: NavItem) => (
+    <a key={item.href} href={item.href} aria-current={item.href === hash ? "page" : undefined}
+      onClick={close}>{item.label}</a>
+  );
+  return [...groups].map(([key, entries]) => {
+    if (!entries[0].family) return link(entries[0]);
+    const active = entries.some((item) => item.href === hash);
+    return (
+      <details className="nav-family" key={key} open={active || searching}>
+        <summary>{key}<ChevronDown size={15} aria-hidden="true" /></summary>
+        <div>{entries.map(link)}</div>
+      </details>
+    );
+  });
+}
 
 const directories = {
   Docs: { href: "#docs", title: "Documentation", description: "SolvifAIの画面を設計するためのガイドと素材。", items: docs },
@@ -67,7 +101,7 @@ function Directory({ section, query, category }: { section: Section; query: stri
   const directory = directories[section];
   const entries = components.filter((entry) =>
     (category === "すべて" || entry.category === category) &&
-    matchesQuery({ label: entry.label, description: [entry.name, entry.category, entry.description].join(" ") }, query),
+    matchesQuery(componentNavItem(entry), query),
   );
   const directoryItems: ((typeof docs)[number] & { preview?: (typeof templates)[number]["preview"] })[] = section === "Docs" ? docs : templates;
   const resources = directoryItems.filter((item) => matchesQuery(item, query));
@@ -95,7 +129,7 @@ function Directory({ section, query, category }: { section: Section; query: stri
               {items.map((entry) => (
                 <article className="component-card" key={entry.id}>
                   <div className="card-preview" aria-hidden="true" inert>
-                    <div className="preview-sample"><CardPreview id={entry.id} /></div>
+                    <div className="preview-stage"><ComponentPreview id={entry.id} /></div>
                   </div>
                   <h3><a href={"#" + entry.id}>{entry.label}<span>{entry.name}</span></a></h3>
                 </article>
@@ -158,7 +192,6 @@ function CopyCode({ text, label }: { text: string; label: string }) {
 }
 
 function Detail({ entry }: { entry: ComponentEntry }) {
-  const Preview = previews[entry.id];
   return (
     <div className="document-page">
       <header className="document-heading">
@@ -169,7 +202,7 @@ function Detail({ entry }: { entry: ComponentEntry }) {
       <div className="preview-box">
         <div className="preview-bar">プレビュー</div>
         <div className="preview-stage">
-          <Preview />
+          <ComponentPreview id={entry.id} />
         </div>
         <div className="variant-list">
           {entry.variants.map((variant) => (
@@ -396,10 +429,8 @@ export function App() {
         <nav aria-label={section + "の目次"}>
           <a href={directory.href} aria-current={isOverview ? "page" : undefined}
             onClick={() => { setMobileOpen(false); setQuery(""); }}>Overview</a>
-          {sidebarItems.map(({ href, label }) => (
-            <a key={href} href={href} aria-current={href === hash ? "page" : undefined}
-              onClick={() => setMobileOpen(false)}>{label}</a>
-          ))}
+          <SidebarLinks items={sidebarItems} hash={hash} searching={!!query.trim()}
+            close={() => setMobileOpen(false)} />
           {!sidebarItems.length && <p role="status">一致する項目はありません。</p>}
         </nav>
       </aside>

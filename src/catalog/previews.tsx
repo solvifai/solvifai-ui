@@ -23,7 +23,7 @@ import { FileDropzone } from "../ui/FileDropzone";
 import { QueryError } from "../ui/QueryError";
 import { SlideGenerationProgress } from "../ui/SlideGenerationProgress";
 import { FormField } from "../ui/FormField";
-import { CheckIcon, CopyIcon, TrashIcon } from "../ui/icons";
+import { CopyIcon, TrashIcon } from "../ui/icons";
 import { LoadingSpinner } from "../ui/LoadingSpinner";
 import { OptionGroup, type OptionGroupOption } from "../ui/OptionGroup";
 import { Radio } from "../ui/Radio";
@@ -799,7 +799,7 @@ function QueryErrorPreview() {
       </div>;
 }
 
-export const previews = {
+const previews = {
   "app-button": ButtonPreview,
   "text-input": TextPreview,
   "search-input": SearchPreview,
@@ -830,196 +830,7 @@ export const previews = {
   breadcrumb: BreadcrumbPreview,
 };
 
-export function CardPreview({ id }: { id: keyof typeof previews }) {
-  switch (id) {
-    case "app-button":
-      return (
-        <>
-          <AppButton variant="primary" className="!px-5">
-            保存する
-          </AppButton>
-          <AppButton className="!px-4">キャンセル</AppButton>
-        </>
-      );
-    case "text-input":
-      return (
-        <div className="mini-form">
-          <FormField label="プロジェクト名">
-            <TextInput placeholder="例：月次レポート" className="!py-2 !text-sm" />
-          </FormField>
-        </div>
-      );
-    case "search-input":
-      return (
-        <div className="mini-form">
-          <SearchInput value="" onChange={() => {}} placeholder="資料名で検索" />
-        </div>
-      );
-    case "select-box":
-      return (
-        <div className="mini-form">
-          <FormField label="並び順">
-            <SelectBox
-              className="min-h-9"
-              options={sortOptions}
-              value="recent"
-              onChange={() => {}}
-            />
-          </FormField>
-        </div>
-      );
-    case "checkbox":
-      return (
-        <div className="mini-checks">
-          <span>
-            <Checkbox checked onChange={() => {}} />
-            月次レポート
-          </span>
-          <span>
-            <Checkbox checked={false} onChange={() => {}} />
-            プロジェクト計画書
-          </span>
-        </div>
-      );
-    case "badge":
-      return (
-        <>
-          <Badge label="完了" color="green" />
-          <Badge label="処理中" color="blue" />
-          <Badge label="下書き" color="gray" />
-        </>
-      );
-    case "dialog":
-      return (
-        <div className="mini-dialog">
-          <strong>変更を保存しますか？</strong>
-          <AppButton variant="primary" className="!h-6 !px-3 !text-[10px]">
-            保存する
-          </AppButton>
-        </div>
-      );
-    case "loading-spinner":
-      return <LoadingSpinner size="md" />;
-    case "empty-state":
-      return <SimpleEmptyState message="資料がありません" className="!py-0" />;
-    case "row-action-menu":
-      return (
-        <div className="flex max-w-full items-center gap-2 rounded-lg border border-catalog-line bg-white px-2 text-xs">
-          <FileTypeIcon extension="xlsx" nativeTooltip={false} className="size-5" />
-          <span className="truncate">月次レポート.xlsx</span>
-          <RowActionMenu
-            title="月次レポート.xlsx"
-            actions={[{ label: "コピー", icon: <CopyIcon />, onSelect: () => {} }]}
-          />
-        </div>
-      );
-    case "table-pagination":
-      return (
-        <div className="w-full rounded-lg border border-catalog-line bg-white">
-          <TablePagination page={1} perPage={5} total={13} onPageChange={() => {}} />
-        </div>
-      );
-    case "file-chip-list":
-      return <FileChipList files={attachmentFiles.slice(0, 1)} onRemove={() => {}} />;
-    case "avatar-group":
-      return <AvatarGroup members={demoMembers} maxVisible={3} />;
-    case "save-status-indicator":
-      return (
-        <SaveStatusIndicator
-          status="saved"
-          className="rounded-lg border border-catalog-line bg-white px-3 py-2"
-        />
-      );
-    case "option-group":
-      return (
-        <OptionGroup
-          options={demoOptions.slice(0, 2)}
-          value="team"
-          ariaLabel="共有範囲"
-          className="gap-1.5"
-        />
-      );
-    case "tabs":
-      return (
-        <Tabs
-          tabs={documentTabs.slice(0, 2).map((tab) => ({ ...tab, panel: null }))}
-          value="individual"
-          onChange={() => {}}
-          ariaLabel="資料の範囲"
-        />
-      );
-    case "toast":
-      return (
-        <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-xs text-green-800 shadow-sm">
-          <CheckIcon />
-          フォルダを作成しました
-        </div>
-      );
-    case "radio":
-      return (
-        <div className="grid w-fit max-w-full gap-1.5">
-          <Radio label="グループ内" defaultChecked className="bg-white py-2" />
-          <Radio label="全体" className="bg-white py-2" />
-        </div>
-      );
-    case "toggle":
-      return (
-        <div className="flex items-center gap-2 rounded-lg border border-catalog-line bg-white px-3 py-1">
-          <span className="text-xs text-catalog-muted">高精度</span>
-          <Toggle ariaLabel="高精度" checked onChange={() => {}} />
-        </div>
-      );
-    case "file-upload":
-      return <AppButton variant="back">ファイルを選択</AppButton>;
-    case "progress-bar":
-      return <SlideGenerationProgress label="処理中" progress={45} />;
-    case "stepped-form":
-      return (
-        <SteppedForm className="w-full max-w-60 gap-1 [&_button]:h-8">
-          <Step title="基本情報" complete>{null}</Step>
-          <Step title="用紙" complete={false}>{null}</Step>
-        </SteppedForm>
-      );
-    case "text-area":
-      return (
-        <TextArea
-          aria-label="概要"
-          rows={2}
-          value={"資料の概要を入力できます。\n複数行の入力に対応します。"}
-          readOnly
-          className="w-full max-w-64 !bg-white !text-xs"
-        />
-      );
-    case "date-picker":
-      return <DatePicker aria-label="開始日" defaultValue="2026-11-01" className="max-w-48" />;
-    case "date-time-picker":
-      return (
-        <DateTimePicker
-          aria-label="開始日時"
-          defaultValue="2026-11-19T09:00"
-          className="max-w-60"
-        />
-      );
-    case "resizable-panel":
-      return (
-        <div className="flex h-16 w-full max-w-60 overflow-hidden rounded-lg border border-catalog-line bg-white text-xs">
-          <span className="grid flex-1 place-items-center bg-product-bg">一覧</span>
-          <ResizeDivider
-            position="left"
-            onResize={() => {}}
-          />
-          <span className="grid flex-2 place-items-center">編集</span>
-        </div>
-      );
-    case "breadcrumb":
-      return (
-        <SimpleBreadcrumb
-          items={[{ label: "ワークスペース", href: "#components" }, { label: "資料一覧" }]}
-        />
-      );
-    case "alert-banner":
-      return (
-        <QueryError error={new Error("サンプルを取得できませんでした。")} retry={() => {}} />
-      );
-  }
+export function ComponentPreview({ id }: { id: keyof typeof previews }) {
+  const Preview = previews[id];
+  return <Preview />;
 }

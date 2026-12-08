@@ -45,6 +45,7 @@ type Entry = {
   name: string;
   label: string;
   category: Exclude<Category, "すべて">;
+  family?: string;
   icon: LucideIcon;
   description: string;
   guidance: string[];
@@ -79,6 +80,7 @@ export const components = [
   },
   {
     id: "text-input",
+    family: "テキスト入力",
     source: "components/form/TextInput.tsx",
     name: "TextInput",
     label: "テキスト入力",
@@ -129,6 +131,7 @@ import { TextInput } from "./ui/TextInput";
   },
   {
     id: "select-box",
+    family: "選択入力",
     source: "features/sheet-format/components/MultiTableOutputSelect.tsx",
     name: "SelectBox",
     label: "セレクトボックス",
@@ -160,6 +163,7 @@ import { SelectBox } from "./ui/SelectBox";
   },
   {
     id: "checkbox",
+    family: "選択入力",
     source: "components/form/Checkbox.tsx",
     name: "Checkbox",
     label: "チェックボックス",
@@ -241,6 +245,7 @@ import {
   },
   {
     id: "loading-spinner",
+    family: "読み込み・進捗",
     source: "components/common/LoadingSpinner.tsx",
     name: "LoadingSpinner",
     label: "読み込み",
@@ -335,6 +340,7 @@ import { CopyIcon, TrashIcon } from "./ui/icons";
   },
   {
     id: "file-chip-list",
+    family: "ファイル添付",
     source: "components/deliverable/FileChipList.tsx",
     name: "FileChipList",
     label: "添付ファイルチップ",
@@ -397,6 +403,7 @@ import { CopyIcon, TrashIcon } from "./ui/icons";
   },
   {
     id: "option-group",
+    family: "選択入力",
     source: "components/form/OptionGroup.tsx",
     name: "OptionGroup",
     label: "選択肢グループ",
@@ -476,6 +483,7 @@ toast.error("ファイルを移動できませんでした");`,
   },
   {
     id: "radio",
+    family: "選択入力",
     source: "features/data-utilization/DataManagementPage.tsx",
     name: "Radio",
     label: "ラジオボタン",
@@ -518,6 +526,7 @@ toast.error("ファイルを移動できませんでした");`,
   },
   {
     id: "file-upload",
+    family: "ファイル添付",
     source: "components/deliverable/FileDropzone.tsx",
     name: "FileDropzone",
     label: "ファイルアップロード",
@@ -536,6 +545,7 @@ toast.error("ファイルを移動できませんでした");`,
   },
   {
     id: "progress-bar",
+    family: "読み込み・進捗",
     source: "components/slide/SlideGenerationProgress.tsx",
     name: "SlideGenerationProgress",
     label: "プログレスバー",
@@ -584,6 +594,7 @@ toast.error("ファイルを移動できませんでした");`,
   },
   {
     id: "text-area",
+    family: "テキスト入力",
     source: "components/projects/ProjectForm.tsx",
     name: "TextArea",
     label: "テキストエリア",
@@ -612,6 +623,7 @@ import { TextArea } from "./ui/TextArea";
   },
   {
     id: "date-picker",
+    family: "日付・日時",
     source: "components/projects/ProjectForm.tsx",
     name: "DatePicker",
     label: "日付ピッカー",
@@ -630,6 +642,7 @@ import { TextArea } from "./ui/TextArea";
   },
   {
     id: "date-time-picker",
+    family: "日付・日時",
     source: "routes/settings/log-info.tsx",
     name: "DateTimeRange",
     label: "日時ピッカー",
