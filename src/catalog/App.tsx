@@ -69,7 +69,7 @@ function Directory({ section, query, category }: { section: Section; query: stri
     (category === "すべて" || entry.category === category) &&
     matchesQuery({ label: entry.label, description: [entry.name, entry.category, entry.description].join(" ") }, query),
   );
-  const directoryItems: ((typeof docs)[number] & { preview?: string })[] = section === "Docs" ? docs : templates;
+  const directoryItems: ((typeof docs)[number] & { preview?: (typeof templates)[number]["preview"] })[] = section === "Docs" ? docs : templates;
   const resources = directoryItems.filter((item) => matchesQuery(item, query));
   const empty = section === "Components" ? !entries.length : !resources.length;
   return (
@@ -104,14 +104,15 @@ function Directory({ section, query, category }: { section: Section; query: stri
           </section>
         );
       }) : (
-        <div className="resource-grid">
+        <div className={section === "Templates" ? "resource-grid template-grid" : "resource-grid"}>
           {resources.map((item) => {
             const Icon = item.icon;
             return (
               <a className="resource-card" key={item.href} href={item.href}>
                 {item.preview && (
                   <div className="template-thumbnail">
-                    <img src={item.preview} alt="" loading="lazy" decoding="async" />
+                    <img src={item.preview.src} width={item.preview.width} height={item.preview.height}
+                      alt="" loading="lazy" decoding="async" />
                   </div>
                 )}
                 <div className="resource-copy">
