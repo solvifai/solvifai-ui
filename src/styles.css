@@ -188,7 +188,6 @@ button:not(:disabled) {
 .resource-card { position: relative; min-width: 0; overflow: hidden; border: 1px solid var(--shell-line); border-radius: 16px; background: white; }
 .resource-copy { position: relative; padding: 20px; }
 .resource-grid.template-grid {
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 27rem), 1fr));
   align-items: start;
 }
 .template-thumbnail { border-bottom: 1px solid var(--shell-line); }
